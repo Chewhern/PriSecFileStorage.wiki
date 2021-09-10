@@ -187,3 +187,6 @@ else
 ```
 **Warning:**
 This function can only be call if you had established a working ephemeral TLS session with the server.
+
+**In future, this endpoint will work differently as it's still a work in the progress at the moment.. For the time being, this is how you can call it**
+
