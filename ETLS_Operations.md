@@ -98,17 +98,17 @@ Here's an example on how to do it.
                         }
                         else
                         {
-                            MessageBox.Show(MyECDH_ECDSA_Models.ID_Checker_Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            //Do something..
                         }
                     }
                     else
                     {
-                        File.WriteAllText(Application.StartupPath + "\\Error_Data\\Greetings\\FetchHandShakeSessionParameterStatus.txt", "Failed to get handshake parameters from server");
+                        //Do something..
                     }
                 }
                 else
                 {
-                    MessageBox.Show("The server is offline now please wait for awhile ..", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    //Do something..
                 }
             }
         }
