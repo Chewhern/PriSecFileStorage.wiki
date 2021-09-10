@@ -245,3 +245,69 @@ public void CreateSharedSecret(ref Boolean CheckBoolean, String MySession_ID, By
     }
 }
 ```
+
+## 4th Endpoint: Check if created shared secret match with server
+```
+https://mrchewitsoftware.com.my:5001/api/ECDH_ECDSA_TempSession/BySharedSecret?
+```
+This endpoint is responsible for checking shared secret
+
+Here's an example on how to do it
+```
+public void CheckSharedSecret(ref Boolean CheckBoolean, String MySession_ID, Byte[] ServerECDHPKByte, Byte[] SessionECDHPrivateKey, Byte[] SessionECDSAPrivateKey)
+{
+    CheckBoolean = false;
+    Boolean CheckServerOnline = true;
+    String CheckSharedSecretStatus = "";
+    Byte[] TestData = new Byte[] { 255, 255, 255 };
+    Byte[] SharedSecretByte = SodiumScalarMult.Mult(SessionECDHPrivateKey, ServerECDHPKByte,true);
+    Byte[] NonceByte = SodiumSecretBox.GenerateNonce();
+    Byte[] TestEncryptedData = SodiumSecretBox.Create(TestData, NonceByte, SharedSecretByte);
+    var CheckSharedSecretHttpClient = new HttpClient();
+    CheckSharedSecretHttpClient.BaseAddress = new Uri("https://mrchewitsoftware.com.my:5001/api/");
+    CheckSharedSecretHttpClient.DefaultRequestHeaders.Accept.Clear();
+    CheckSharedSecretHttpClient.DefaultRequestHeaders.Accept.Add(
+        new MediaTypeWithQualityHeaderValue("application/json"));
+    var CheckSharedSecretHttpClientResponse = CheckSharedSecretHttpClient.GetAsync("ECDH_ECDSA_TempSession/BySharedSecret?ClientPathID=" + MySession_ID + "&CipheredData=" + HttpUtility.UrlEncode(Convert.ToBase64String(TestEncryptedData)) + "&Nonce=" + HttpUtility.UrlEncode(Convert.ToBase64String(NonceByte)));
+    try
+    {
+        CheckSharedSecretHttpClientResponse.Wait();
+    }
+    catch
+    {
+        CheckServerOnline = false;
+    }
+    if (CheckServerOnline == true)
+    {
+        var CheckSharedSecretHttpClientResponseResult = CheckSharedSecretHttpClientResponse.Result;
+
+        if (CheckSharedSecretHttpClientResponseResult.IsSuccessStatusCode)
+        {
+            var CheckSharedSecretHttpClientResponseResultReadTask = CheckSharedSecretHttpClientResponseResult.Content.ReadAsStringAsync();
+            CheckSharedSecretHttpClientResponseResultReadTask.Wait();
+
+            CheckSharedSecretStatus = CheckSharedSecretHttpClientResponseResultReadTask.Result;
+            if (CheckSharedSecretStatus.Contains("Error"))
+            {
+                CheckBoolean = false;
+            }
+            else
+            {
+                //Do something here..
+                //Make sure to store the ETLS session ID, Shared Secret and ED25519 SK or ECDSA SK
+                //These will be prerequisites to communicate with the server API
+                CheckBoolean = true;
+            }
+        }
+        else
+        {
+            MessageBox.Show("Failed to fetch values from server", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        SodiumSecureMemory.SecureClearBytes(SharedSecretByte);
+    }
+    else
+    {
+        MessageBox.Show("The server is offline now please wait for awhile ..", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+}
+```
