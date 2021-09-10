@@ -114,3 +114,75 @@ Here's an example on how to do it.
 ```
 There's a reason why there's a need to use cryptography random number generator to generate random ASCII ID. This was done with a reason that it can avoid possible ID duplication in the server side.
 
+## 2nd Endpoint: Delete ETLS session
+```
+https://mrchewitsoftware.com.my:5001/api/ECDH_ECDSA_TempSession/DeleteByClientCryptographicID?
+```
+This endpoint is responsible for deleting ETLS session
+
+Here's an example on how to do it
+```
+Boolean ServerOnlineChecker = true;
+StreamReader MyStreamReader = new StreamReader(Application.StartupPath + "\\Temp_Session\\" + "SessionID.txt");
+String Temp_Session_ID = MyStreamReader.ReadLine();
+MyStreamReader.Close();
+Byte[] ClientECDSASKByte = new Byte[] { };
+Byte[] RandomData = new Byte[240];
+RNGCryptoServiceProvider rngCsp = new RNGCryptoServiceProvider();
+rngCsp.GetBytes(RandomData);
+Byte[] SignedRandomData = new Byte[] { };
+String Status = "";
+if (Temp_Session_ID != null && Temp_Session_ID.CompareTo("") != 0)
+{
+    using (var client = new HttpClient())
+    {
+        ClientECDSASKByte = File.ReadAllBytes(Application.StartupPath + "\\Temp_Session\\" + Temp_Session_ID + "\\ECDSASK.txt");
+        SignedRandomData = SodiumPublicKeyAuth.Sign(RandomData, ClientECDSASKByte,true);
+        client.BaseAddress = new Uri("https://mrchewitsoftware.com.my:5001/api/");
+        client.DefaultRequestHeaders.Accept.Clear();
+        client.DefaultRequestHeaders.Accept.Add(
+            new MediaTypeWithQualityHeaderValue("application/json"));
+        var response = client.GetAsync("ECDH_ECDSA_TempSession/DeleteByClientCryptographicID?ClientPathID=" + Temp_Session_ID + "&ValidationData=" + HttpUtility.UrlEncode(Convert.ToBase64String(SignedRandomData)));
+        SodiumSecureMemory.SecureClearBytes(RandomData);
+        SodiumSecureMemory.SecureClearBytes(SignedRandomData);
+        try
+        {
+            response.Wait();
+        }
+        catch
+        {
+            ServerOnlineChecker = false;
+        }
+        if (ServerOnlineChecker == true)
+        {
+            var result = response.Result;
+            if (result.IsSuccessStatusCode)
+            {
+                var readTask = result.Content.ReadAsStringAsync();
+                readTask.Wait();
+
+                Status = readTask.Result;
+
+                if (Status.Contains("Error"))
+                {
+                    //Do something
+                }
+                else
+                {
+                    //Do something..
+                }
+            }
+            else
+            {
+                //Do something..
+            }
+        }
+    }
+}
+else
+{
+    //Do something..
+}
+```
+**Warning:**
+This function can only be call if you had established a working ephemeral TLS session with the server.
