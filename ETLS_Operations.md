@@ -301,13 +301,14 @@ public void CheckSharedSecret(ref Boolean CheckBoolean, String MySession_ID, Byt
         }
         else
         {
-            MessageBox.Show("Failed to fetch values from server", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //Do something here..
         }
+        //Clearing shared secret securely from memory through cryptography functions.
         SodiumSecureMemory.SecureClearBytes(SharedSecretByte);
     }
     else
     {
-        MessageBox.Show("The server is offline now please wait for awhile ..", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //Do something here..
     }
 }
 ```
