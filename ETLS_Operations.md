@@ -236,12 +236,12 @@ public void CreateSharedSecret(ref Boolean CheckBoolean, String MySession_ID, By
         }
         else
         {
-            MessageBox.Show("Failed to fetch values from server", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //Do something..
         }
     }
     catch
     {
-        MessageBox.Show("The server is offline now please wait for awhile ..", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //Do something..
     }
 }
 ```
