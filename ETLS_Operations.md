@@ -190,3 +190,58 @@ This function can only be call if you had established a working ephemeral TLS se
 
 **In future, this endpoint will work differently as it's still a work in the progress at the moment.. For the time being, this is how you can call it**
 
+## 3rd Endpoint: Establish ETLS session
+```
+https://mrchewitsoftware.com.my:5001/api/ECDH_ECDSA_TempSession/ByHandshake?
+```
+This endpoint is responsible for establishing ETLS session
+
+Here's an example on how to do it
+```
+//The MySession_ID is the ASCII ID that was sent to the server during ETLS initialization
+//SignedClientSessionECDHPKByte is the client's signed X25519 PK or ECDHPK
+//ClientSessionECDSAPKByte is the client's ED25519 PK or ECDSA PK
+public void CreateSharedSecret(ref Boolean CheckBoolean, String MySession_ID, Byte[] SignedClientSessionECDHPKByte, Byte[] ClientSessionECDSAPKByte)
+{
+    CheckBoolean = false;
+    String SessionStatus = "";
+    var CreateSharedSecretHttpClient = new HttpClient();
+    CreateSharedSecretHttpClient.BaseAddress = new Uri("https://mrchewitsoftware.com.my:5001/api/");
+    CreateSharedSecretHttpClient.DefaultRequestHeaders.Accept.Clear();
+    CreateSharedSecretHttpClient.DefaultRequestHeaders.Accept.Add(
+        new MediaTypeWithQualityHeaderValue("application/json"));
+    var newresponse = CreateSharedSecretHttpClient.GetAsync("ECDH_ECDSA_TempSession/ByHandshake?ClientPathID=" + MySession_ID + "&SECDHPK=" + 
+        HttpUtility.UrlEncode(Convert.ToBase64String(SignedClientSessionECDHPKByte)) + "&ECDSAPK=" + 
+        HttpUtility.UrlEncode(Convert.ToBase64String(ClientSessionECDSAPKByte)));
+    try
+    {
+        newresponse.Wait();
+        var newresult = newresponse.Result;
+
+        if (newresult.IsSuccessStatusCode)
+        {
+            var newreadTask = newresult.Content.ReadAsStringAsync();
+            newreadTask.Wait();
+
+            SessionStatus += newreadTask.Result;
+
+            if (SessionStatus.Contains("Error")==true)
+            {
+                CheckBoolean = false;
+            }
+            else
+            {
+                CheckBoolean = true;
+            }
+        }
+        else
+        {
+            MessageBox.Show("Failed to fetch values from server", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+    catch
+    {
+        MessageBox.Show("The server is offline now please wait for awhile ..", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+}
+```
