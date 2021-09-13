@@ -9,3 +9,13 @@ class ECDH_ECDSA_Models
     public String ID_Checker_Message { get; set; }
 }
 ```
+
+**RegisterModel**
+```
+    class RegisterModel
+    {
+        public String UserIDCount { get; set; }
+        public String UserIDChecker { get; set; }
+        public String Error { get; set; }
+    }
+```
