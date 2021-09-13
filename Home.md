@@ -26,3 +26,6 @@ Other language representatives include ``variable**``(c/c++)
 Other languages do support string.
 
 In my applications, you will realized that I use all the data types described here excluding the char[]. Most of the data are all processed in either IntPtr or Byte[]. You will need to find your own workaround to the data type used.
+
+## Skills(Technical)
+As you might **not be coding it in C#**, you might need to have **"Language interoperability"** skill. These features are locked until you are able to use **"libsodium"** open source cryptography library or any other applicable cryptography library that can work well with **libsodium**. This skill is required as the other **"language binding"** of **"libsodium"** might be outdated of deprecated.
