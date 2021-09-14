@@ -31,3 +31,15 @@ public class LoginModels
     public String ServerECDSAPKBase64String { get; set; }
 }
 ```
+
+**CheckOutPageHolderModel**
+```
+public class CheckOutPageHolderModel
+{
+    public String PayPalOrderID { get; set; }
+
+    public String CheckOutPageUrl { get; set; }
+
+    public String InvoiceID { get; set; }
+}
+```
