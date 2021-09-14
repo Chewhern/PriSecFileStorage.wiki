@@ -171,3 +171,134 @@ else
     MyKeyPair.Clear();
 }
 ```
+
+## 3rd Endpoint: Renew Payment
+```
+https://mrchewitsoftware.com.my:5001/api/CreateReceivePayment/RenewPayment?
+```
+This endpoint was responsible for payment renewal on server side.
+
+**Warning: Before you can call this endpoint/API, you must first request a signed random challenge from server and verified the challenge.**
+
+Here's an example on how to do it.
+```
+public Boolean RenewPayment(String OrderID, String DirectoryID, Byte[] Challenge)
+{
+    if (OrderID != null && OrderID.CompareTo("") != 0 && DirectoryID != null && DirectoryID.CompareTo("") != 0 && Challenge.Length != 0)
+    {
+        Byte[] OrderIDByte = new Byte[] { };
+        Byte[] CipheredOrderIDByte = new Byte[] { };
+        Byte[] CombinedCipheredOrderIDByte = new Byte[] { };
+        Byte[] ETLSSignedCombinedCipheredOrderIDByte = new Byte[] { };
+        Byte[] DirectoryIDByte = new Byte[] { };
+        Byte[] CipheredDirectoryIDByte = new Byte[] { };
+        Byte[] CombinedCipheredDirectoryIDByte = new Byte[] { };
+        Byte[] ETLSSignedCombinedCipheredDirectoryIDByte = new Byte[] { };
+        Byte[] ClientECDSASK = new Byte[] { };
+        Byte[] UserECDSASK = new Byte[] { };
+        Byte[] SharedSecret = new Byte[] { };
+        Byte[] UserSignedRandomChallenge = new Byte[] { };
+        Byte[] ETLSSignedUserSignedRandomChallenge = new Byte[] { };
+        Byte[] NonceByte = new Byte[] { };
+        Byte[] ED25519PK = new Byte[] { };
+        Byte[] SignedED25519PK = new Byte[] { };
+        Byte[] MergedED25519PK = new Byte[] { };
+        Byte[] CipheredNewDirectoryED25519PK = new Byte[] { };
+        Byte[] CombinedCipheredNewDirectoryED25519PK = new Byte[] { };
+        Byte[] ETLSSignedCombinedCipheredNewDirectoryED25519PK = new Byte[] { };
+        Boolean ServerOnlineChecker = true;
+        RevampedKeyPair MyKeyPair = SodiumPublicKeyAuth.GenerateRevampedKeyPair();
+        OrderIDByte = Encoding.UTF8.GetBytes(OrderID);
+        DirectoryIDByte = Encoding.UTF8.GetBytes(DirectoryID);
+        if (ETLSSessionIDStorage.ETLSID.CompareTo("") != 0 && ETLSSessionIDStorage.ETLSID != null)
+        {
+            if (UserIDTempStorage.UserID != null && UserIDTempStorage.UserID.CompareTo("") != 0)
+            {
+                ClientECDSASK = File.ReadAllBytes(Application.StartupPath + "\\Temp_Session\\" + ETLSSessionIDStorage.ETLSID + "\\" + "ECDSASK.txt");
+                UserECDSASK = File.ReadAllBytes(Application.StartupPath + "\\Application_Data\\" + "User\\" + UserIDTempStorage.UserID + "\\Server_Directory_Data\\" + DirectoryID + "\\rootSK.txt");
+                SharedSecret = File.ReadAllBytes(Application.StartupPath + "\\Temp_Session\\" + ETLSSessionIDStorage.ETLSID + "\\" + "SharedSecret.txt");
+                NonceByte = SodiumSecretBox.GenerateNonce();
+                CipheredOrderIDByte = SodiumSecretBox.Create(OrderIDByte, NonceByte, SharedSecret);
+                CombinedCipheredOrderIDByte = NonceByte.Concat(CipheredOrderIDByte).ToArray();
+                ETLSSignedCombinedCipheredOrderIDByte = SodiumPublicKeyAuth.Sign(CombinedCipheredOrderIDByte, ClientECDSASK);
+                NonceByte = SodiumSecretBox.GenerateNonce();
+                CipheredDirectoryIDByte = SodiumSecretBox.Create(DirectoryIDByte, NonceByte, SharedSecret);
+                CombinedCipheredDirectoryIDByte = NonceByte.Concat(CipheredDirectoryIDByte).ToArray();
+                ETLSSignedCombinedCipheredDirectoryIDByte = SodiumPublicKeyAuth.Sign(CombinedCipheredDirectoryIDByte, ClientECDSASK);
+                UserSignedRandomChallenge = SodiumPublicKeyAuth.Sign(Challenge, UserECDSASK, true);
+                ETLSSignedUserSignedRandomChallenge = SodiumPublicKeyAuth.Sign(UserSignedRandomChallenge, ClientECDSASK);
+                NonceByte = SodiumSecretBox.GenerateNonce();
+                ED25519PK = MyKeyPair.PublicKey;
+                SignedED25519PK = SodiumPublicKeyAuth.Sign(ED25519PK, MyKeyPair.PrivateKey);
+                MergedED25519PK = ED25519PK.Concat(SignedED25519PK).ToArray();
+                CipheredNewDirectoryED25519PK = SodiumSecretBox.Create(MergedED25519PK, NonceByte, SharedSecret, true);
+                CombinedCipheredNewDirectoryED25519PK = NonceByte.Concat(CipheredNewDirectoryED25519PK).ToArray();
+                ETLSSignedCombinedCipheredNewDirectoryED25519PK = SodiumPublicKeyAuth.Sign(CombinedCipheredNewDirectoryED25519PK, ClientECDSASK, true);
+                using (var client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri("https://mrchewitsoftware.com.my:5001/api/");
+                    client.DefaultRequestHeaders.Accept.Clear();
+                    client.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+                    var response = client.GetAsync("CreateReceivePayment/RenewPayment?ClientPathID=" + ETLSSessionIDStorage.ETLSID + "&CipheredSignedOrderID=" + HttpUtility.UrlEncode(Convert.ToBase64String(ETLSSignedCombinedCipheredOrderIDByte)) + "&CipheredSignedDirectoryID=" + HttpUtility.UrlEncode(Convert.ToBase64String(ETLSSignedCombinedCipheredDirectoryIDByte)) + "&SignedSignedRandomChallenge=" + HttpUtility.UrlEncode(Convert.ToBase64String(ETLSSignedUserSignedRandomChallenge)) + "&CipheredSignedED25519PK=" + HttpUtility.UrlEncode(Convert.ToBase64String(ETLSSignedCombinedCipheredNewDirectoryED25519PK)));
+                    try
+                    {
+                        response.Wait();
+                    }
+                    catch
+                    {
+                        ServerOnlineChecker = false;
+                    }
+                    if (ServerOnlineChecker == true)
+                    {
+                        var result = response.Result;
+                        if (result.IsSuccessStatusCode)
+                        {
+                            var readTask = result.Content.ReadAsStringAsync();
+                            readTask.Wait();
+
+                            var Result = readTask.Result;
+                            if ((Result == null || Result.CompareTo("") == 0) || (Result.Contains("Error") == true))
+                            {
+                                //Display Error
+                                MyKeyPair.Clear();
+                                return false;
+                            }
+                            else
+                            {
+                                //Store newly generated ED25519 PK and SK on client device
+                                MyKeyPair.Clear();
+                                return true;
+                            }
+                        }
+                        else
+                        {
+                            MyKeyPair.Clear();
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        MyKeyPair.Clear();
+                        return false;
+                    }
+                }
+            }
+            else
+            {
+                MyKeyPair.Clear();
+                return false;
+            }
+        }
+        else
+        {
+            MyKeyPair.Clear();
+            return false;
+        }
+    }
+    else
+    {
+        return false;
+    }
+}
+```
