@@ -126,6 +126,7 @@ if (ETLSSessionIDStorage.ETLSID.CompareTo("") != 0 && ETLSSessionIDStorage.ETLSI
     {
         UserID = CurrentUserIDTB.Text;
         UserIDByte = Encoding.UTF8.GetBytes(UserID);
+        //Get the verified random challenge and assign to this variable
         ServerRandomChallenge = Convert.FromBase64String(ChallengeBase64TB.Text);
         LoginPath += UserID;
         LoginPath += "\\" + "Authentication_Data" + "\\" + "Login" + "\\" + "LoginSK.txt";
