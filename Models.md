@@ -12,10 +12,22 @@ class ECDH_ECDSA_Models
 
 **RegisterModel**
 ```
-    class RegisterModel
-    {
-        public String UserIDCount { get; set; }
-        public String UserIDChecker { get; set; }
-        public String Error { get; set; }
-    }
+class RegisterModel
+{
+    public String UserIDCount { get; set; }
+    public String UserIDChecker { get; set; }
+    public String Error { get; set; }
+}
+```
+
+**LoginModels**
+```
+public class LoginModels
+{
+    public String RequestStatus { get; set; }
+
+    public String SignedRandomChallengeBase64String { get; set; }
+
+    public String ServerECDSAPKBase64String { get; set; }
+}
 ```
