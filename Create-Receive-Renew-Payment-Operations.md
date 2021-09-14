@@ -153,25 +153,21 @@ if (OrderID != null && OrderID.CompareTo("") != 0)
                 else
                 {
                     MyKeyPair.Clear();
-                    return false;
                 }
             }
             else
             {
                 MyKeyPair.Clear();
-                return false;
             }
         }
     }
     else
     {
         MyKeyPair.Clear();
-        return false;
     }
 }
 else
 {
     MyKeyPair.Clear();
-    return false;
 }
 ```
