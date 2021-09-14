@@ -178,7 +178,7 @@ https://mrchewitsoftware.com.my:5001/api/CreateReceivePayment/RenewPayment?
 ```
 This endpoint was responsible for payment renewal on server side.
 
-**Warning: Before you can call this endpoint/API, you must first request a signed random challenge from server and verified the challenge.**
+**Warning: Before you can call this endpoint/API, you must first request a signed random challenge from server and the challenge must be verified.**
 
 Here's an example on how to do it.
 ```
