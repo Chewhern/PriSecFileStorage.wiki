@@ -1,6 +1,6 @@
 This section will be describing how developers can call account recovery related functions in this server API.
 
-**Warning: This is a conditional account recovery.. If the keys were lost, it's impossible to perform account recovery.**
+**Warning: This is a conditional account recovery.. If the keys were lost, it's impossible to perform account recovery.**\
 **Warning: However, normal users don't need to worry about account recovery.. If there exists a corporate version, account
 recovery will play a role**
 
