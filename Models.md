@@ -43,3 +43,13 @@ public class CheckOutPageHolderModel
     public String InvoiceID { get; set; }
 }
 ```
+
+**FileCreationModel**
+```
+public class FileCreationModel
+{
+    public String Status { get; set; }
+
+    public String FolderID { get; set; }
+}
+```
